@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Шум в голове</title>
-<meta name="claude:search" content="Анимированная презентация для учеников о мыслях, эго и воле: 12 слайдов на русском. В центре сидит ученик, вокруг головы шумят жадность, злость и лень. Можно бросить камень в кирпичный дом, выбрать, какая мысль станет поступком, открыть 13 правил и включить свет в комнате с мухами. Жёлтый плакатный стиль, чёрные каракули, заметки для учителя. Классный час, слайды, урок.">
+<meta name="claude:search" content="Анимированная презентация для учеников о мыслях, эго и воле: 12 слайдов на русском. В центре сидит ученик, вокруг головы шумят жадность, злость и лень. Можно бросить камень в кирпичный дом, выбрать, какая мысль станет поступком, открыть 13 правил и включить свет в комнате с мухами. Пункты слайда открываются пробелом. Жёлтый плакатный стиль, чёрные каракули, заметки для учителя. Классный час, слайды, урок.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Dela+Gothic+One&family=Golos+Text:wght@400;600;800&display=swap">
@@ -38,6 +38,10 @@ svg text{font-family:var(--hand);font-weight:700}
 section>:not(.pic),.ring ul,.col{position:relative;z-index:1}
 section>.ring{z-index:0}
 
+/* пункты слайда: скрыты, пока не нажали пробел; одинаковый data-s открывается вместе */
+[data-s]{visibility:hidden}[data-s].in{visibility:visible;animation:up .45s both}
+.ring li.in{animation:pop .5s both}.steps li.in{animation:grow .5s both}
+
 /* кнопки на слайдах */
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btn{font:600 1em/1.1 var(--text);min-height:48px;padding:.6em 1.1em;border:0;border-radius:10px;background:var(--k);color:var(--w);cursor:pointer}
@@ -55,8 +59,12 @@ nav button:hover{background:#3a342d}
 nav button:disabled{opacity:.35;cursor:default}
 nav .go{background:var(--y);color:var(--k)}nav .go:hover{background:#ffe16b}
 #cnt{white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 8px}
-#bar{flex:1;height:6px;border-radius:3px;background:#3a342d;overflow:hidden}
-#bar i{display:block;height:100%;background:var(--y);transition:width .4s}
+#bar{flex:1;display:flex;gap:4px}
+nav #bar button{flex:1;min-width:0;padding:0;border-radius:4px;background:linear-gradient(#5a5147,#5a5147) center/100% 6px no-repeat}
+nav #bar button:hover{background-size:100% 16px}
+nav #bar .was{background-image:linear-gradient(var(--y),var(--y))}
+nav #bar [aria-current]{background-size:100% 16px}
+#more{box-shadow:inset 0 0 0 2px var(--y);white-space:nowrap}
 #notes{position:fixed;left:0;right:0;bottom:56px;z-index:4;background:var(--k);color:var(--w);padding:20px clamp(16px,4vw,76px);font-size:clamp(16px,1.3vw,22px);max-height:45vh;overflow:auto}
 #notes b{color:var(--y)}#notes p{max-width:60em;margin-top:4px}
 
@@ -91,7 +99,6 @@ nav .go{background:var(--y);color:var(--k)}nav .go:hover{background:#ffe16b}
 .ring li:nth-child(2),.ring li:nth-child(3){--o:-1}
 .ring ul:first-child li{padding-right:calc((1 + var(--o,0))*2.4vw)}
 .ring ul:last-child li{padding-left:calc((1 + var(--o,0))*2.4vw)}
-.on .ring li{animation:pop .5s calc(.5s + var(--i)*.42s) both}
 
 /* 3 */
 .lane{position:absolute;left:0;white-space:nowrap;font:700 clamp(28px,min(3.4vw,6.4vh),64px)/1 var(--hand);animation:drift 46s linear infinite}
@@ -129,7 +136,6 @@ nav .go{background:var(--y);color:var(--k)}nav .go:hover{background:#ffe16b}
 .steps li{height:calc(36% + var(--i)*12.8%);background:var(--c);color:var(--w);padding:clamp(8px,1vw,20px);transition:background .3s;transform-origin:bottom}
 .steps b{display:block;font:400 clamp(16px,calc(1.12vw + var(--i)*.15vw),38px)/1.15 var(--head);margin-bottom:.35em}
 .steps span{display:block;font:700 clamp(20px,min(2.05vw,3.9vh),40px)/1 var(--hand)}
-.on .steps li{animation:grow .5s calc(.3s + var(--i)*.45s) both}
 @keyframes grow{from{transform:scaleY(0);opacity:0}}
 blockquote{margin:0}blockquote .small{display:block;margin-top:.2em}
 
@@ -195,7 +201,8 @@ ol.st b{color:var(--b);font-weight:800}
   ol.st li{grid-template-columns:minmax(0,1fr);gap:0}
   .kids{grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}
   .kids svg{grid-column:span 2;width:136%;margin-left:-18%;height:122%}.kids svg:first-child{grid-column:2/span 2}
-  nav .opt{display:none}
+  nav .opt,#cnt{display:none}
+  nav{flex-wrap:wrap;gap:2px 6px;padding-top:4px}#bar{order:-1;flex:0 0 100%;pointer-events:none}nav #bar button{min-height:14px}#next{margin-left:auto}#notes{bottom:70px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -217,16 +224,16 @@ ol.st b{color:var(--b);font-weight:800}
   <h2 class="mid">У шума много голосов</h2>
   <p class="lead mid">Это инструменты дьявола. На языке психологии: голоса эго и инстинктов.</p>
   <div class="ring" id="ring2"></div>
-  <p class="note">Голоса появляются по одному. На каждом можно остановиться и спросить: «Кто слышал такое сегодня?» Религиозный язык говорит «шёпот дьявола», психология говорит «эго». Описывают они одно: импульс, который требует всего и сразу.</p>
+  <p class="note">Голоса открываются пробелом, по одному. На каждом можно остановиться и спросить: «Кто слышал такое сегодня?» Религиозный язык говорит «шёпот дьявола», психология говорит «эго». Описывают они одно: импульс, который требует всего и сразу.</p>
 </section>
 
 <section id="s3" class="y" aria-label="Мысль пришла. Это ещё не ты">
   <h2 class="mid">Мысль пришла. Это ещё не ты</h2>
   <div class="pic" id="p3"></div>
   <div class="three">
-    <p><b>Мы не осуждаем мысли,</b> которые приходят в голову. Они не обязательно твои.</p>
-    <p><b>Плохая мысль не значит, что ты плохой.</b> Её слышат все, просто не все об этом говорят.</p>
-    <p><b>Мысли приходят и уходят.</b> Если какая-то пугает и не отпускает, расскажи взрослому, которому доверяешь.</p>
+    <p data-s="1"><b>Мы не осуждаем мысли,</b> которые приходят в голову. Они не обязательно твои.</p>
+    <p data-s="2"><b>Плохая мысль не значит, что ты плохой.</b> Её слышат все, просто не все об этом говорят.</p>
+    <p data-s="3"><b>Мысли приходят и уходят.</b> Если какая-то пугает и не отпускает, расскажи взрослому, которому доверяешь.</p>
   </div>
   <p class="note">Главный слайд урока. Скажите прямо: никто здесь не плохой из-за того, что ему что-то пришло в голову. Мысль похожа на прохожего за окном: увидел, и он прошёл мимо. Спрашивать с себя надо за то, что ты сделал.</p>
 </section>
@@ -237,9 +244,9 @@ ol.st b{color:var(--b);font-weight:800}
     <div class="pic" id="p4"></div>
     <div class="col">
       <p>Почему кажется, что зло побеждает? Оно ничего не создаёт, только портит уже построенное. Для этого не нужно ни времени, ни труда.</p>
-      <div class="fig"><b>−9</b><span>кирпичей за один брошенный камень</span><b>+1</b><span>за каждое доброе дело, молитву, стерпленную обиду</span></div>
+      <div class="fig"><b data-s="1">−9</b><span data-s="1">кирпичей за один брошенный камень</span><b data-s="2">+1</b><span data-s="2">за каждое доброе дело, молитву, стерпленную обиду</span></div>
       <div class="row"><button class="btn" id="hit">Бросить камень</button><span id="cnt4" aria-live="polite"></span></div>
-      <p class="big">Строй каждый день, и камни за тобой не успеют.</p>
+      <p class="big" data-s="3">Строй каждый день, и камни за тобой не успеют.</p>
     </div>
   </div>
   <p class="note">Вызовите ученика бросить камень два-три раза, потом вместе подождите, пока дом отстроится. Разница во времени объясняет всё без слов. Ответ на вопрос урока: зло выглядит сильным, потому что ломает, а не потому, что оно сильнее.</p>
@@ -262,25 +269,25 @@ ol.st b{color:var(--b);font-weight:800}
   <h2>Дай волю мысли, и она станет судьбой</h2>
   <div class="row" id="ctl6"><button class="btn" data-w="0" aria-pressed="true">«Потом сделаю»</button><button class="btn" data-w="1" aria-pressed="false">«Решу хоть одну задачу»</button></div>
   <ol class="steps" id="steps"></ol>
-  <blockquote>Мысли становятся словами, слова действиями, действия привычками, привычки характером, а характер судьбой. <span class="small">По словам героини фильма «Железная леди», 2011</span></blockquote>
-  <p class="note">Здесь можно включить отрывок из «Железной леди»: сцена на приёме у врача. Покажите обе лестницы. Устроены они одинаково, отличается только первая ступенька. Чем раньше остановишься, тем легче: мысль отпустить просто, рутину сломать трудно.</p>
+  <blockquote data-s="6">Мысли становятся словами, слова действиями, действия привычками, привычки характером, а характер судьбой. <span class="small">По словам героини фильма «Железная леди», 2011</span></blockquote>
+  <p class="note">Здесь можно включить отрывок из «Железной леди»: сцена на приёме у врача. Открывайте ступени пробелом, потом переключите пример и покажите вторую лестницу. Устроены они одинаково, отличается только первая ступенька. Чем раньше остановишься, тем легче: мысль отпустить просто, рутину сломать трудно.</p>
 </section>
 
 <section id="s7" aria-label="Решают разум и сердце">
   <h2 class="mid">Решают разум и сердце</h2>
   <div class="pic" id="p7"></div>
   <div class="three">
-    <p><b>Мысль приходит сама.</b> Запутанная, громкая, чужая или своя.</p>
-    <p><b>Разум и сердце выбирают.</b> Они опираются на то, что ты знаешь, и на твоё внутреннее «я».</p>
-    <p><b>Поступок делаешь ты.</b> По нему и видно, какой ты.</p>
+    <p data-s="1"><b>Мысль приходит сама.</b> Запутанная, громкая, чужая или своя.</p>
+    <p data-s="2"><b>Разум и сердце выбирают.</b> Они опираются на то, что ты знаешь, и на твоё внутреннее «я».</p>
+    <p data-s="3"><b>Поступок делаешь ты.</b> По нему и видно, какой ты.</p>
   </div>
   <p class="note">Слева клубок, справа прямая линия. Распутывает его человек. Поэтому и важно учиться, читать, выбирать, кого слушать: из этих знаний разум берёт ответ. Спросите: «Чем вы кормили свою голову на этой неделе?»</p>
 </section>
 
 <section id="s8" class="b" aria-label="Все мы рождаемся чистыми">
   <h2 class="mid">Все мы рождаемся чистыми</h2>
-  <p class="lead mid">Потом у каждого появляются свои знания, свой характер, своя энергия. Мы разного цвета и из разных семей. Лучше или хуже нас это не делает.</p>
-  <p class="mid big">Важно, как ты поступаешь и с кем ты рядом.</p>
+  <p class="lead mid" data-s="1">Потом у каждого появляются свои знания, свой характер, своя энергия. Мы разного цвета и из разных семей. Лучше или хуже нас это не делает.</p>
+  <p class="mid big" data-s="2">Важно, как ты поступаешь и с кем ты рядом.</p>
   <div class="kids" id="kids"></div>
   <p class="note">Подчеркните две вещи: поступки и окружение. Человек постепенно становится похож на тех, с кем проводит время. Спросите: «Рядом с кем ты становишься лучше?» Отвечать вслух не обязательно.</p>
 </section>
@@ -308,11 +315,11 @@ ol.st b{color:var(--b);font-weight:800}
     <div class="pic" id="p11"></div>
     <div class="col">
       <blockquote>«Скажи: “Прибегаю к защите Господа людей, Царя людей, Бога людей, от зла искусителя, исчезающего при поминании Аллаха, который наущает в груди людей, от джиннов и людей”». <span class="small">Коран, сура «Люди», 114:1–6</span></blockquote>
-      <p class="big">Это не слабость. Это броня, которую надевают перед выходом на поле боя.</p>
+      <p class="big" data-s="1">Это не слабость. Это броня, которую надевают перед выходом на поле боя.</p>
       <ol class="st">
-        <li><b>Стоп.</b><span>Замечаю: сейчас говорит эго, а не разум.</span></li>
-        <li><b>Вспоминаю.</b><span>О том, что выше меня: об Аллахе, о смысле, о людях, которым я нужен.</span></li>
-        <li><b>Выбираю.</b><span>Не спорю с шумом, а делаю спокойный шаг.</span></li>
+        <li data-s="2"><b>Стоп.</b><span>Замечаю: сейчас говорит эго, а не разум.</span></li>
+        <li data-s="3"><b>Вспоминаю.</b><span>О том, что выше меня: об Аллахе, о смысле, о людях, которым я нужен.</span></li>
+        <li data-s="4"><b>Выбираю.</b><span>Не спорю с шумом, а делаю спокойный шаг.</span></li>
       </ol>
     </div>
   </div>
@@ -321,7 +328,7 @@ ol.st b{color:var(--b);font-weight:800}
 
 <section id="s12" class="y" aria-label="Прежде чем сделать, подумай">
   <h2 class="mid">Прежде чем сделать, подумай</h2>
-  <p class="mid big">Мысли приходят и уходят. Поступок остаётся за тобой.</p>
+  <p class="mid big" data-s="5">Мысли приходят и уходят. Поступок остаётся за тобой.</p>
   <div class="ring" id="ring12"></div>
   <p class="note">Тот же ученик, что в начале, но вместо голосов вокруг него вопросы. Попросите каждого записать один маленький шаг на сегодня: не ради оценки и не ради похвалы. Вернитесь к этому на следующем уроке.</p>
 </section>
@@ -331,7 +338,8 @@ ol.st b{color:var(--b);font-weight:800}
 <nav aria-label="Управление презентацией">
   <button id="prev" aria-label="Предыдущий слайд">Назад</button>
   <span id="cnt" aria-live="polite">1 из 12</span>
-  <div id="bar"><i></i></div>
+  <div id="bar"></div>
+  <button id="more" title="Открыть следующий пункт на этом слайде"><span class="opt">Пробел: </span>ещё <span id="left"></span></button>
   <button id="nb" aria-expanded="false">Заметки</button>
   <button id="fs" class="opt">На весь экран</button>
   <button id="next" class="go">Дальше</button>
@@ -384,7 +392,7 @@ $('p1').innerHTML=svg('0 0 1600 600',boil(()=>blob(800,300,390,250,120),5)+boil(
   +`<g transform="translate(588 134) scale(1.06)">${desk()}${pupil({mood:'noise',arms:'head'})}</g>`,'xMidYMax slice');
 
 // 2 и 12. кольцо вокруг ученика
-const ring=(id,items,mid)=>{const h=items.length/2,li=(x,i)=>`<li style="--i:${i}"><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:''}</li>`;
+const ring=(id,items,mid)=>{const h=items.length/2,li=(x,i)=>`<li data-s="${i+1}"><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:''}</li>`;
   $(id).innerHTML=`<ul>${items.slice(0,h).map(li).join('')}</ul><div class="pic">${mid}</div><ul>${items.slice(h).map((x,i)=>li(x,i+h)).join('')}</ul>`};
 ring('ring2',[['Жадность','Мне мало. Хочу ещё!'],['Эгоизм','Главное, чтобы мне было хорошо'],['Злость','Ударь! Покажи, кто тут главный'],['Лень','Полежи ещё, потом сделаешь'],
   ['Зависть','У него есть, а у тебя нет'],['Гордыня','Я сам всё сделал, я гений'],['Страх','Не лезь. Что люди подумают?'],['Осуждение','Посмотри на них, ты-то лучше']],
@@ -424,8 +432,9 @@ $('p3').innerHTML=pass.map((l,i)=>{const t=l.map(x=>`<i>${x}</i>`).join('');retu
  $('let').onclick=()=>step(0);$('act').onclick=()=>step(1)}
 
 // 6. лестница
-{const N=['Мысль','Идея','Действие','Привычка','Рутина','Судьба'],W=[['Потом сделаю','Сначала посижу в телефоне','Просидел весь вечер','Откладываю каждый день','Живу от аврала до аврала','Не стал тем, кем мог'],['Решу хоть одну задачу','Начну с самой простой','Решил одну сегодня','По одной каждый день','Учусь спокойно, без аврала','Умею то, что люблю']];
- const draw=w=>{$('steps').innerHTML=N.map((x,i)=>`<li style="--i:${i};--c:${w?'#1f3dff':'#171411'}"><b>${x}</b><span>${W[w][i]}</span></li>`).join('');for(const b of $('ctl6').children)b.setAttribute('aria-pressed',+b.dataset.w===w)};
+{const N=['Мысль','Идея','Действие','Привычка','Рутина','Судьба'],W=[['Потом сделаю','Сначала посижу в телефоне','Просидел весь вечер','Откладываю каждый день','Всегда всё в последний момент','Не стал тем, кем мог'],['Решу хоть одну задачу','Начну с самой простой','Решил одну сегодня','По одной каждый день','Учусь спокойно, всё успеваю','Умею то, что люблю']];
+ $('steps').innerHTML=N.map((x,i)=>`<li ${i?`data-s="${i}" `:''}style="--i:${i}"><b>${x}</b><span></span></li>`).join('');
+ const draw=w=>{[...$('steps').children].forEach((e,i)=>{e.style.setProperty('--c',w?'#1f3dff':'#171411');e.lastChild.textContent=W[w][i]});for(const b of $('ctl6').children)b.setAttribute('aria-pressed',+b.dataset.w===w)};
  $('ctl6').onclick=e=>{const b=e.target.closest('button');if(b)draw(+b.dataset.w)};draw(0)}
 
 // 7. клубок -> прямая
@@ -480,8 +489,14 @@ $('kids').innerHTML=[{skin:'#f7cfa9',sh:'#e3ac7f',hair:'#b5561f',cut:'braids',to
 
 /* ---------- переключение слайдов ---------- */
 const deck=$('deck'),S=[...deck.children];let at=-1;
+$('bar').innerHTML=S.map((x,i)=>`<button data-i="${i}" title="${i+1}. ${x.getAttribute('aria-label')}" aria-label="Слайд ${i+1}. ${x.getAttribute('aria-label')}"></button>`).join('');
+const rest=()=>[...S[at].querySelectorAll('[data-s]:not(.in)')],left=()=>{const n=new Set(rest().map(e=>e.dataset.s)).size;$('more').style.visibility=n?'':'hidden';$('left').textContent=n;return n};
+// пробел: следующий пункт; если всё открыто, слайд не меняется, только подмигивает «Дальше»
+const more=()=>{const l=rest();if(!l.length){if(!still)$('next').animate?.([{transform:'none'},{transform:'scale(1.12)'},{transform:'none'}],320);return false}
+  const n=Math.min(...l.map(e=>+e.dataset.s)),now=l.filter(e=>+e.dataset.s===n);now.at(-1).scrollIntoView({block:'nearest',inline:'nearest'});now.forEach(e=>e.classList.add('in'));left();return true};
+const less=()=>{const l=[...S[at].querySelectorAll('.in')],n=Math.max(...l.map(e=>+e.dataset.s));l.filter(e=>+e.dataset.s===n).forEach(e=>e.classList.remove('in'));left()};
 const mark=i=>{if(i===at||!S[i])return;S[at]?.classList.remove('on');at=i;S[i].classList.add('on');S[i].wake?.();
-  $('cnt').textContent=`${i+1} из ${S.length}`;$('bar').firstElementChild.style.width=(i+1)/S.length*100+'%';$('prev').disabled=!i;$('next').disabled=i===S.length-1;
+  $('cnt').textContent=`${i+1} из ${S.length}`;[...$('bar').children].forEach((b,j)=>{b.classList.toggle('was',j<=i);j===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});left();$('prev').disabled=!i;$('next').disabled=i===S.length-1;
   $('nt').textContent=S[i].querySelector('.note').textContent;
   try{history.replaceState(null,'','#slide-'+(i+1))}catch{}};
 const go=(i,b)=>{i=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:b||(still?'auto':'smooth')})};
@@ -489,12 +504,14 @@ let want=0;const move=d=>go(want=Math.max(0,Math.min(S.length-1,want+d)));
 deck.addEventListener('scroll',()=>mark(Math.round(deck.scrollLeft/deck.clientWidth)),{passive:true});
 deck.addEventListener('scrollend',()=>want=at);
 addEventListener('resize',()=>go(at,'instant'));
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('more').onclick=more;$('bar').onclick=e=>{const b=e.target.closest('button');if(b)go(want=+b.dataset.i)};
+// после клика мышью снимаем фокус, иначе пробел нажал бы ту же кнопку ещё раз
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
 const notes=()=>{const h=$('notes').hidden=!$('notes').hidden;$('nb').setAttribute('aria-expanded',!h)};$('nb').onclick=notes;
 const full=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};$('fs').onclick=full;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
   if(k===' '&&e.target.closest?.('button'))return;
-  const f={ArrowRight:()=>move(1),PageDown:()=>move(1),' ':()=>move(1),ArrowLeft:()=>move(-1),PageUp:()=>move(-1),Home:()=>move(-99),End:()=>move(99)}[k]||({KeyF:full,KeyN:notes})[e.code];
+  const f={ArrowRight:()=>move(1),PageDown:()=>more()||move(1),' ':()=>e.shiftKey?less():more(),ArrowLeft:()=>move(-1),PageUp:()=>move(-1),Home:()=>move(-99),End:()=>move(99)}[k]||({KeyF:full,KeyN:notes})[e.code];
   if(f){e.preventDefault();f()}});
 const fromHash=()=>{const m=/^#slide-(\d+)$/.exec(location.hash);return m?m[1]-1:0};
 want=Math.max(0,Math.min(S.length-1,fromHash()));go(want,'instant');mark(want);

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шум в голове</title>
+<meta name="claude:search" content="Анимированная презентация для учеников о мыслях, эго и воле: 12 слайдов на русском. В центре сидит ученик, вокруг головы шумят жадность, злость и лень. Можно бросить камень в кирпичный дом, выбрать, какая мысль станет поступком, открыть 13 правил и включить свет в комнате с мухами. Жёлтый плакатный стиль, чёрные каракули, заметки для учителя. Классный час, слайды, урок.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Dela+Gothic+One&family=Golos+Text:wght@400;600;800&display=swap">
+<style>
+/* Жёлтый = свет и внимание. Чёрные каракули = шум. Синий = воля и выбор. */
+:root{--y:#ffd21f;--k:#171411;--b:#1f3dff;--w:#fff;--brick:#d9472b;
+  --head:"Dela Gothic One","Arial Black",Impact,sans-serif;
+  --text:"Golos Text","Segoe UI",Roboto,Arial,sans-serif;
+  --hand:"Caveat","Segoe Print","Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:var(--k);color:var(--k);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;
+  font:400 clamp(17px,min(1.55vw,2.9vh),30px)/1.42 var(--text)}
+main{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+section{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden auto;
+  display:flex;flex-direction:column;gap:clamp(10px,2vh,26px);padding:clamp(18px,4vh,52px) clamp(16px,4vw,76px);background:var(--w)}
+.y{background:var(--y)}.b{background:var(--b);color:var(--w)}
+h1,h2{font-family:var(--head);font-weight:400;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,min(9.4vw,16vh),168px)}
+h2{font-size:clamp(28px,min(4.3vw,8vh),78px)}
+p{margin:0;text-wrap:pretty}
+.lead{max-width:44em}
+.mid{text-align:center;margin-inline:auto}
+.big{font-weight:800;font-size:1.22em;line-height:1.25}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--hand);font-weight:700}
+.pic{flex:1 1 0;min-height:210px;position:relative}
+.pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.ln{fill:none;stroke:var(--k);stroke-linecap:round;stroke-linejoin:round}
+.note{display:none}
+section>:not(.pic),.ring ul,.col{position:relative;z-index:1}
+section>.ring{z-index:0}
+
+/* кнопки на слайдах */
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{font:600 1em/1.1 var(--text);min-height:48px;padding:.6em 1.1em;border:0;border-radius:10px;background:var(--k);color:var(--w);cursor:pointer}
+.btn:hover{transform:translateY(-2px)}
+.btn[aria-pressed=false]{background:transparent;color:var(--k);box-shadow:inset 0 0 0 3px var(--k)}
+.btn.blue{background:var(--b)}.btn.yel{background:var(--y);color:var(--k)}
+.btn.out{background:transparent;box-shadow:inset 0 0 0 3px currentColor}
+:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+.b :focus-visible,nav :focus-visible{outline-color:var(--y)}
+
+/* нижняя панель */
+nav{display:flex;align-items:center;gap:6px;background:var(--k);color:var(--w);padding:6px clamp(8px,2vw,24px);font-size:16px;position:relative;z-index:5}
+nav button{font:600 16px var(--text);min-width:44px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+nav button:hover{background:#3a342d}
+nav button:disabled{opacity:.35;cursor:default}
+nav .go{background:var(--y);color:var(--k)}nav .go:hover{background:#ffe16b}
+#cnt{white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 8px}
+#bar{flex:1;height:6px;border-radius:3px;background:#3a342d;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--y);transition:width .4s}
+#notes{position:fixed;left:0;right:0;bottom:56px;z-index:4;background:var(--k);color:var(--w);padding:20px clamp(16px,4vw,76px);font-size:clamp(16px,1.3vw,22px);max-height:45vh;overflow:auto}
+#notes b{color:var(--y)}#notes p{max-width:60em;margin-top:4px}
+
+/* живая рука: три кадра каракулей по очереди */
+.f1,.f2,.f3{animation:boil .48s steps(1) infinite;opacity:0}
+.f2{animation-delay:-.16s}.f3{animation-delay:-.32s}
+@keyframes boil{0%{opacity:1}33.4%{opacity:0}}
+@keyframes sway{50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}60%{transform:scale(1.12)}}
+@keyframes beat{50%{transform:scale(1.18)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.eye,.heart,.fl{transform-box:fill-box;transform-origin:center}
+.eye{animation:blink 4.6s infinite}
+.heart{animation:beat 1.1s infinite}
+.fl{animation:sway 3.4s ease-in-out infinite}
+.fl:nth-child(even){animation-duration:4.3s;animation-delay:-1.4s}
+
+/* 1 */
+#s1{gap:0;padding-bottom:0}
+#s1 .pic{margin-inline:calc(-1*clamp(16px,4vw,76px))}
+#s1 .lead{position:relative;z-index:1;margin-top:.5em}
+.on h1{animation:up .7s both}
+
+/* 2 и 12: ученик в центре, вокруг голоса */
+.ring{flex:1;display:grid;grid-template-columns:1fr minmax(0,1.05fr) 1fr;gap:clamp(10px,2vw,40px);min-height:0}
+.ring ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px}
+.ring ul:first-child{text-align:right}
+.ring .pic{margin-bottom:calc(-1*clamp(18px,4vh,52px))}
+.ring b{display:block;font:400 clamp(21px,min(2.3vw,4.4vh),42px)/1.1 var(--head)}
+.ring span{font:700 clamp(21px,min(1.95vw,3.7vh),38px)/1.05 var(--hand)}
+.ring li:nth-child(2),.ring li:nth-child(3){--o:-1}
+.ring ul:first-child li{padding-right:calc((1 + var(--o,0))*2.4vw)}
+.ring ul:last-child li{padding-left:calc((1 + var(--o,0))*2.4vw)}
+.on .ring li{animation:pop .5s calc(.5s + var(--i)*.42s) both}
+
+/* 3 */
+.lane{position:absolute;left:0;white-space:nowrap;font:700 clamp(28px,min(3.4vw,6.4vh),64px)/1 var(--hand);animation:drift 46s linear infinite}
+.lane:nth-child(2){animation-duration:62s}.lane:nth-child(3){animation-duration:38s}
+.lane i{font-style:normal;margin-right:1.6em}
+@keyframes drift{from{transform:translateX(-50%)}to{transform:none}}
+#s3 .pic{margin-inline:calc(-1*clamp(16px,4vw,76px));overflow:hidden}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vw,56px)}
+.small{font-size:max(16px,.82em)}
+
+/* 4 */
+#s4 .pic,#s5 .pic{margin-bottom:calc(-1*clamp(18px,4vh,52px))}
+.two{flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(18px,4vw,72px);min-height:0}
+.col{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,28px)}
+.fig{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}
+.fig b{font:400 clamp(40px,min(5vw,9vh),92px)/1 var(--head)}
+.br{fill:var(--brick);stroke:#fff;stroke-width:3;transition:transform .28s,opacity .2s;transform-box:fill-box;transform-origin:center}
+.br:nth-child(3n){fill:#c23b22}.br:nth-child(5n){fill:#e55a3a}
+.br.off{opacity:0;transform:translate(var(--dx),160px) rotate(var(--r));transition:transform .7s cubic-bezier(.5,0,.9,.6),opacity .7s}
+
+/* 5 */
+#th{position:relative;background:var(--w);color:var(--k);border-radius:46% 54% 50% 50%/58% 52% 48% 42%;padding:1.5em 1.3em;text-align:center;
+  font:700 clamp(32px,min(3.7vw,7vh),68px)/1.02 var(--hand);min-height:4.2em;display:grid;place-items:center}
+#th::before,#th::after{content:"";position:absolute;background:var(--w);border-radius:50%}
+#th::before{width:.7em;height:.7em;left:-.2em;bottom:-.1em}#th::after{width:.36em;height:.36em;left:-.6em;bottom:-.5em}
+.logs{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.logs h3{margin:0 0 .3em;font:600 1em var(--text)}
+.logs ul{list-style:none;margin:0;padding:0;font-size:max(16px,.86em);line-height:1.3;min-height:6.5em}
+.logs li{animation:up .35s}
+#go5 li{font-weight:800}#let5 li{opacity:.75;text-decoration:line-through}
+#s5 .two{grid-template-columns:.8fr 1.2fr}
+
+/* 6 */
+.steps{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(4px,.6vw,12px);align-items:end;min-height:240px;list-style:none;margin:0;padding:0}
+.steps li{height:calc(36% + var(--i)*12.8%);background:var(--c);color:var(--w);padding:clamp(8px,1vw,20px);transition:background .3s;transform-origin:bottom}
+.steps b{display:block;font:400 clamp(16px,calc(1.12vw + var(--i)*.15vw),38px)/1.15 var(--head);margin-bottom:.35em}
+.steps span{display:block;font:700 clamp(20px,min(2.05vw,3.9vh),40px)/1 var(--hand)}
+.on .steps li{animation:grow .5s calc(.3s + var(--i)*.45s) both}
+@keyframes grow{from{transform:scaleY(0);opacity:0}}
+blockquote{margin:0}blockquote .small{display:block;margin-top:.2em}
+
+/* 7 */
+#s7 .pic{overflow:hidden;margin-inline:calc(-1*clamp(16px,4vw,76px))}
+.dash{stroke-dasharray:26 20;animation:run 1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-46}}
+#s7 .three>*:nth-child(2){text-align:center}#s7 .three>*:nth-child(3){text-align:right}
+
+/* 8 */
+.kids{flex:1 1 0;min-height:190px;display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:calc(-1*clamp(18px,4vh,52px));align-items:end}
+.kids svg{width:118%;margin-left:-9%;height:100%}
+.on .kids svg{animation:up .6s calc(var(--i)*.18s) both}
+
+/* 9 */
+#s9 .two{grid-template-columns:1fr 1.1fr;align-items:stretch}
+#rl{display:grid;align-content:space-between;gap:3px;margin:0;padding:0;list-style:none}
+#rl button{display:grid;grid-template-columns:2em 1fr;width:100%;text-align:left;align-items:center;border:0;border-radius:8px;background:none;color:inherit;
+  font:600 clamp(16px,min(1.35vw,2.5vh),25px)/1.15 var(--text);padding:.34em .5em;cursor:pointer}
+#rl button:hover{background:#fff0a8}
+#rl [aria-pressed=true]{background:var(--y)}
+#rp{display:grid;grid-template-rows:auto 1fr 1fr;gap:12px}
+#rp div{padding:clamp(14px,2vw,34px);display:flex;flex-direction:column;justify-content:center;gap:.3em}
+#rp .ego{background:var(--k);color:var(--w);font:700 clamp(28px,min(2.9vw,5.4vh),56px)/1.03 var(--hand)}
+#rp .mind{background:var(--b);color:var(--w);font-weight:800;font-size:clamp(20px,min(1.9vw,3.6vh),38px);line-height:1.2}
+#rp small{font:600 16px var(--text);opacity:.85}
+
+/* 10 */
+#s10{background:var(--k);color:var(--w);transition:background .5s,color .5s}
+#s10.lit{background:var(--y);color:var(--k)}
+#s10 .pic{margin:0 calc(-1*clamp(16px,4vw,76px)) calc(-1*clamp(18px,4vh,52px))}
+#s10 .pupil{opacity:.42;transition:opacity .5s}#s10.lit .pupil{opacity:1}
+#s10 .light,#s10.lit .dark{display:none}#s10.lit .light{display:inline}
+#beam{opacity:0;transition:opacity .4s}.lit #beam{opacity:1}
+#s10 .row{justify-content:center}
+.fly{transition:opacity 1s}.lit .fly{opacity:0}
+#s10.lit .btn.out{color:var(--k)}#s10.lit .btn.yel{background:var(--k);color:var(--w)}
+
+/* 11 */
+.rain path{animation:fall 1.5s linear infinite}
+@keyframes fall{from{transform:translateY(-260px)}to{transform:translateY(620px)}}
+#s11 .two{grid-template-columns:1fr 1.25fr}
+#s11 .pic{clip-path:inset(0 -100vw);margin-bottom:calc(-1*clamp(18px,4vh,52px))}
+ol.st{margin:0;padding:0;list-style:none;display:grid;gap:.5em}
+ol.st li{display:grid;grid-template-columns:7.6em 1fr;gap:.6em}
+ol.st b{color:var(--b);font-weight:800}
+
+@media(max-width:760px),(max-aspect-ratio:1/1){
+  section{gap:14px}
+  .three,.two,#s4 .two,#s5 .two,#s9 .two,#s11 .two{grid-template-columns:minmax(0,1fr);flex:none}
+  .three{gap:10px}.two .pic{min-height:250px;margin-bottom:0!important}
+  #s7 .three>*{text-align:left!important}
+  #s7 .pic>svg{width:160%;left:-30%}
+  #s10 .pic>svg{height:76%;top:24%}
+  .ring{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;flex:none}
+  .ring .pic{grid-column:1/-1;grid-row:1;height:34vh;margin:0}
+  .ring ul,.ring ul:first-child{text-align:left}.ring ul li{padding:0!important}
+  .steps{grid-template-columns:minmax(0,1fr);min-height:0;flex:none}
+  .steps li{height:auto;width:calc(50% + var(--i)*10%);transform-origin:left}
+  .steps b{font-size:18px;margin:0}
+  #rl{grid-template-columns:repeat(7,1fr)}#rl button{display:block;text-align:center;min-height:44px;background:#f3f0e6}#rl span{display:none}
+  #rp{grid-template-rows:none}
+  ol.st li{grid-template-columns:minmax(0,1fr);gap:0}
+  .kids{grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr}
+  .kids svg{grid-column:span 2;width:136%;margin-left:-18%;height:122%}.kids svg:first-child{grid-column:2/span 2}
+  nav .opt{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .f1{opacity:1}.lane{transform:translateX(-12%)}
+}
+</style>
+</head>
+<body>
+<main id="deck" tabindex="-1">
+
+<section id="s1" class="y" aria-label="Шум в голове">
+  <h1 class="mid">Шум в голове</h1>
+  <p class="lead mid big">Ты сидишь спокойно, а внутри кто-то всё время говорит. Кто это?</p>
+  <div class="pic" id="p1"></div>
+  <p class="note">Дайте классу помолчать десять секунд и спросите: «О чём вы успели подумать?» Почти у каждого будет несколько мыслей, которых он не выбирал. Это и есть шум, о нём весь урок.</p>
+</section>
+
+<section id="s2" aria-label="У шума много голосов">
+  <h2 class="mid">У шума много голосов</h2>
+  <p class="lead mid">Это инструменты дьявола. На языке психологии: голоса эго и инстинктов.</p>
+  <div class="ring" id="ring2"></div>
+  <p class="note">Голоса появляются по одному. На каждом можно остановиться и спросить: «Кто слышал такое сегодня?» Религиозный язык говорит «шёпот дьявола», психология говорит «эго». Описывают они одно: импульс, который требует всего и сразу.</p>
+</section>
+
+<section id="s3" class="y" aria-label="Мысль пришла. Это ещё не ты">
+  <h2 class="mid">Мысль пришла. Это ещё не ты</h2>
+  <div class="pic" id="p3"></div>
+  <div class="three">
+    <p><b>Мы не осуждаем мысли,</b> которые приходят в голову. Они не обязательно твои.</p>
+    <p><b>Плохая мысль не значит, что ты плохой.</b> Её слышат все, просто не все об этом говорят.</p>
+    <p><b>Мысли приходят и уходят.</b> Если какая-то пугает и не отпускает, расскажи взрослому, которому доверяешь.</p>
+  </div>
+  <p class="note">Главный слайд урока. Скажите прямо: никто здесь не плохой из-за того, что ему что-то пришло в голову. Мысль похожа на прохожего за окном: увидел, и он прошёл мимо. Спрашивать с себя надо за то, что ты сделал.</p>
+</section>
+
+<section id="s4" aria-label="Ломать легче, чем строить">
+  <h2>Ломать легче, чем строить</h2>
+  <div class="two">
+    <div class="pic" id="p4"></div>
+    <div class="col">
+      <p>Почему кажется, что зло побеждает? Оно ничего не создаёт, только портит уже построенное. Для этого не нужно ни времени, ни труда.</p>
+      <div class="fig"><b>−9</b><span>кирпичей за один брошенный камень</span><b>+1</b><span>за каждое доброе дело, молитву, стерпленную обиду</span></div>
+      <div class="row"><button class="btn" id="hit">Бросить камень</button><span id="cnt4" aria-live="polite"></span></div>
+      <p class="big">Строй каждый день, и камни за тобой не успеют.</p>
+    </div>
+  </div>
+  <p class="note">Вызовите ученика бросить камень два-три раза, потом вместе подождите, пока дом отстроится. Разница во времени объясняет всё без слов. Ответ на вопрос урока: зло выглядит сильным, потому что ломает, а не потому, что оно сильнее.</p>
+</section>
+
+<section id="s5" class="b" aria-label="Воля">
+  <h2>Воля: пауза между мыслью и поступком</h2>
+  <div class="two">
+    <div class="pic" id="p5"></div>
+    <div class="col">
+      <div id="th" aria-live="polite">Нагруби ему в ответ</div>
+      <div class="row" id="ctl5"><button class="btn out" id="let">Отпустить</button><button class="btn yel" id="act">Сделать</button></div>
+      <div class="logs"><div><h3>Прошли мимо</h3><ul id="let5"></ul></div><div><h3>Стали поступком</h3><ul id="go5"></ul></div></div>
+    </div>
+  </div>
+  <p class="note">Пусть класс решает голосом или поднятой рукой: отпустить или сделать. Мысли приходят вперемешку, хорошие и плохие, и заказать их нельзя. А вот кнопку каждый раз нажимаем мы. Эта пауза перед кнопкой и есть воля.</p>
+</section>
+
+<section id="s6" class="y" aria-label="Дай волю мысли, и она станет судьбой">
+  <h2>Дай волю мысли, и она станет судьбой</h2>
+  <div class="row" id="ctl6"><button class="btn" data-w="0" aria-pressed="true">«Потом сделаю»</button><button class="btn" data-w="1" aria-pressed="false">«Решу хоть одну задачу»</button></div>
+  <ol class="steps" id="steps"></ol>
+  <blockquote>Мысли становятся словами, слова действиями, действия привычками, привычки характером, а характер судьбой. <span class="small">По словам героини фильма «Железная леди», 2011</span></blockquote>
+  <p class="note">Здесь можно включить отрывок из «Железной леди»: сцена на приёме у врача. Покажите обе лестницы. Устроены они одинаково, отличается только первая ступенька. Чем раньше остановишься, тем легче: мысль отпустить просто, рутину сломать трудно.</p>
+</section>
+
+<section id="s7" aria-label="Решают разум и сердце">
+  <h2 class="mid">Решают разум и сердце</h2>
+  <div class="pic" id="p7"></div>
+  <div class="three">
+    <p><b>Мысль приходит сама.</b> Запутанная, громкая, чужая или своя.</p>
+    <p><b>Разум и сердце выбирают.</b> Они опираются на то, что ты знаешь, и на твоё внутреннее «я».</p>
+    <p><b>Поступок делаешь ты.</b> По нему и видно, какой ты.</p>
+  </div>
+  <p class="note">Слева клубок, справа прямая линия. Распутывает его человек. Поэтому и важно учиться, читать, выбирать, кого слушать: из этих знаний разум берёт ответ. Спросите: «Чем вы кормили свою голову на этой неделе?»</p>
+</section>
+
+<section id="s8" class="b" aria-label="Все мы рождаемся чистыми">
+  <h2 class="mid">Все мы рождаемся чистыми</h2>
+  <p class="lead mid">Потом у каждого появляются свои знания, свой характер, своя энергия. Мы разного цвета и из разных семей. Лучше или хуже нас это не делает.</p>
+  <p class="mid big">Важно, как ты поступаешь и с кем ты рядом.</p>
+  <div class="kids" id="kids"></div>
+  <p class="note">Подчеркните две вещи: поступки и окружение. Человек постепенно становится похож на тех, с кем проводит время. Спросите: «Рядом с кем ты становишься лучше?» Отвечать вслух не обязательно.</p>
+</section>
+
+<section id="s9" aria-label="13 правил">
+  <h2>13 правил, чтобы шум не управлял тобой</h2>
+  <div class="two">
+    <ol id="rl"></ol>
+    <div class="col" style="justify-content:stretch"><div id="rp" aria-live="polite" style="flex:1"></div><div class="row"><button class="btn" id="rnd">Случайное правило</button></div></div>
+  </div>
+  <p class="note">Все тринадцать за раз не разбирайте: возьмите два-три или откройте случайное, одно на неделю. К правилу 12: речь о добром и нужном деле, а не о глупом риске. Правила составлены для урока по мотивам темы, это не дословный список тринадцати указаний из «Рисале-и Нур».</p>
+</section>
+
+<section id="s10" aria-label="Не лови мух. Включи свет">
+  <h2 class="mid">Не лови мух. Включи свет</h2>
+  <p class="lead mid" id="t10" aria-live="polite">Тёмная комната — это голова, мухи — это злые мысли. Попробуй их поймать.</p>
+  <div class="row"><button class="btn out" id="catch">Ловить мух</button><button class="btn yel" id="lamp">Включить свет</button></div>
+  <div class="pic" id="p10"></div>
+  <p class="note">Сначала дайте кому-нибудь «половить мух»: от этого они только быстрее. Потом включите свет. Ругать себя за плохие мысли значит ловить мух. Свет — это внимание к смыслу: доброе дело, молитва, учёба, творчество, помощь другому.</p>
+</section>
+
+<section id="s11" aria-label="Прибегаю к Аллаху">
+  <h2>«Прибегаю к Аллаху»</h2>
+  <div class="two">
+    <div class="pic" id="p11"></div>
+    <div class="col">
+      <blockquote>«Скажи: “Прибегаю к защите Господа людей, Царя людей, Бога людей, от зла искусителя, исчезающего при поминании Аллаха, который наущает в груди людей, от джиннов и людей”». <span class="small">Коран, сура «Люди», 114:1–6</span></blockquote>
+      <p class="big">Это не слабость. Это броня, которую надевают перед выходом на поле боя.</p>
+      <ol class="st">
+        <li><b>Стоп.</b><span>Замечаю: сейчас говорит эго, а не разум.</span></li>
+        <li><b>Вспоминаю.</b><span>О том, что выше меня: об Аллахе, о смысле, о людях, которым я нужен.</span></li>
+        <li><b>Выбираю.</b><span>Не спорю с шумом, а делаю спокойный шаг.</span></li>
+      </ol>
+    </div>
+  </div>
+  <p class="note">Источник темы: Саид Нурси, «Рисале-и Нур», Тринадцатое Сияние. Оно объясняет слова «Прибегаю к Аллаху от шайтана», начинается с аятов 23:97–98, а в конце называет свои тринадцать указаний ключами к суре «Люди». Если класс разный по взглядам, опирайтесь на три шага: они работают для всех.</p>
+</section>
+
+<section id="s12" class="y" aria-label="Прежде чем сделать, подумай">
+  <h2 class="mid">Прежде чем сделать, подумай</h2>
+  <p class="mid big">Мысли приходят и уходят. Поступок остаётся за тобой.</p>
+  <div class="ring" id="ring12"></div>
+  <p class="note">Тот же ученик, что в начале, но вместо голосов вокруг него вопросы. Попросите каждого записать один маленький шаг на сегодня: не ради оценки и не ради похвалы. Вернитесь к этому на следующем уроке.</p>
+</section>
+</main>
+
+<div id="notes" hidden><b>Учителю</b><p id="nt"></p></div>
+<nav aria-label="Управление презентацией">
+  <button id="prev" aria-label="Предыдущий слайд">Назад</button>
+  <span id="cnt" aria-live="polite">1 из 12</span>
+  <div id="bar"><i></i></div>
+  <button id="nb" aria-expanded="false">Заметки</button>
+  <button id="fs" class="opt">На весь экран</button>
+  <button id="next" class="go">Дальше</button>
+</nav>
+
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let sd=7; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;   // одинаковый рисунок при каждом открытии
+
+/* ---------- рисунки ---------- */
+// плавная линия через точки
+const smooth=p=>{let d=`M${p[0].map(Math.round)}`;for(let i=1;i<p.length-1;i++){const a=p[i],b=p[i+1];d+=`Q${a.map(Math.round)} ${[(a[0]+b[0])/2,(a[1]+b[1])/2].map(Math.round)}`}return d};
+// клубок каракулей
+const blob=(cx,cy,rx,ry,n)=>{const p=[];let a=rnd()*6;for(let i=0;i<n;i++){a+=.7+rnd()*1.1;const r=.45+rnd()*.6;p.push([cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r])}return smooth(p)};
+const boil=(make,w)=>[1,2,3].map(k=>`<path class="ln f${k}" stroke-width="${w}" d="${make()}"/>`).join('');
+
+const HAIR='M110 168C96 84 146 50 206 52C270 52 304 96 290 168C284 138 268 122 246 108C214 126 160 128 138 116C122 130 114 146 110 168Z';
+const ME={skin:'#f2b98c',sh:'#dc9666',hair:'#2a1c15',top:'#1f3dff',top2:'#142cc4'};
+function pupil(o={}){
+  o={...ME,mood:'open',cut:'short',...o};
+  const arm=(x1,y1,x2,y2,c)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="54" stroke-linecap="round"/>`;
+  const hand=(x,y,r=0,rx=22,ry=30)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${o.skin}" transform="rotate(${r} ${x} ${y})"/>`;
+  const face={
+    noise:'<path class="ln" stroke-width="7" d="M146 152L180 138M254 152L220 138M172 224q9-11 18 0t18 0t18 0"/><g class="eye"><ellipse cx="166" cy="174" rx="9" ry="12"/><ellipse cx="234" cy="174" rx="9" ry="12"/></g>',
+    calm:'<path class="ln" stroke-width="7" d="M148 146q16-10 32-2M220 144q16-8 32 2M150 174q16 13 32 0M218 174q16 13 32 0M172 216q28 22 56 0"/>',
+    open:'<path class="ln" stroke-width="7" d="M148 146q16-10 32-2M220 144q16-8 32 2M172 214q28 24 56 0"/><g class="eye"><ellipse cx="166" cy="174" rx="9" ry="12"/><ellipse cx="234" cy="174" rx="9" ry="12"/></g>'
+  }[o.mood];
+  const back={long:`<path fill="${o.hair}" d="M104 160C100 70 150 46 202 46C258 46 300 74 298 160L308 296C284 308 262 304 250 292H150C136 304 116 306 92 294Z"/>`,
+    braids:`<path stroke="${o.hair}" stroke-width="34" stroke-linecap="round" d="M112 190L92 306M288 190L308 306"/>`}[o.cut]||'';
+  const extra={bun:`<circle cx="204" cy="40" r="32" fill="${o.hair}"/>`,
+    curly:[[122,132,28],[142,94,32],[182,68,36],[228,70,35],[264,98,32],[282,138,26]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${o.hair}"/>`).join('')}[o.cut]||'';
+  const arms=o.arms==='head'?arm(58,418,96,268,o.top)+arm(342,418,304,268,o.top2)+hand(110,222,12,21,34)+hand(290,222,-12,21,34)
+    :o.arms==='up'?arm(78,410,160,414,o.top)+hand(182,412,80)+arm(318,420,330,340,o.top2)+hand(330,300,0,24,26)
+    :o.arms==='none'?''
+    :`<path fill="#fff" stroke="#171411" stroke-width="5" d="M140 430L152 392H248L260 430Z"/>`+arm(74,410,132,416,o.top)+arm(326,410,268,416,o.top2)+hand(156,414,80,18,24)+hand(244,414,-80,18,24);
+  return `<g class="pupil">${back}<rect x="172" y="236" width="56" height="74" fill="${o.sh}"/>
+  <path fill="${o.top}" d="M62 440C62 338 118 296 168 290Q200 322 232 290C282 296 338 338 338 440Z"/>
+  <path fill="${o.top2}" d="M232 290C282 296 338 338 338 440H262C274 380 262 326 232 290Z"/>
+  <circle cx="116" cy="180" r="17" fill="${o.skin}"/><circle cx="284" cy="180" r="17" fill="${o.sh}"/>
+  <ellipse cx="200" cy="170" rx="84" ry="94" fill="${o.skin}"/><path fill="${o.sh}" d="M232 83C285 100 300 220 232 257C262 210 262 130 232 83Z"/>
+  ${extra}<path fill="${o.hair}" d="${HAIR}"/><path class="ln" stroke-width="6" style="stroke:${o.sh}" d="M200 184q-9 16 3 18"/>${face}${arms}</g>`}
+const desk=(y=424)=>`<rect x="-3000" y="${y}" width="6400" height="20" fill="#171411"/>`;
+const svg=(vb,body,par='xMidYMax meet')=>`<svg viewBox="${vb}" preserveAspectRatio="${par}" aria-hidden="true">${body}</svg>`;
+
+// 1. шум
+const say=[[60,170,-7,'мне мало!'],[70,340,4,'потом сделаешь'],[50,500,-4,'ты хуже всех'],[1540,150,6,'ответь ему!'],[1550,330,-4,'что скажут люди?'],[1540,500,5,'ну ещё чуть-чуть']];
+$('p1').innerHTML=svg('0 0 1600 600',boil(()=>blob(800,300,390,250,120),5)+boil(()=>blob(800,290,240,190,60),8)
+  +say.map(s=>`<g transform="translate(${s[0]} ${s[1]}) rotate(${s[2]})"><text class="fl" font-size="62" text-anchor="${s[0]>800?'end':'start'}">${s[3]}</text></g>`).join('')
+  +`<g transform="translate(588 134) scale(1.06)">${desk()}${pupil({mood:'noise',arms:'head'})}</g>`,'xMidYMax slice');
+
+// 2 и 12. кольцо вокруг ученика
+const ring=(id,items,mid)=>{const h=items.length/2,li=(x,i)=>`<li style="--i:${i}"><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:''}</li>`;
+  $(id).innerHTML=`<ul>${items.slice(0,h).map(li).join('')}</ul><div class="pic">${mid}</div><ul>${items.slice(h).map((x,i)=>li(x,i+h)).join('')}</ul>`};
+ring('ring2',[['Жадность','Мне мало. Хочу ещё!'],['Эгоизм','Главное, чтобы мне было хорошо'],['Злость','Ударь! Покажи, кто тут главный'],['Лень','Полежи ещё, потом сделаешь'],
+  ['Зависть','У него есть, а у тебя нет'],['Гордыня','Я сам всё сделал, я гений'],['Страх','Не лезь. Что люди подумают?'],['Осуждение','Посмотри на них, ты-то лучше']],
+  svg('0 -30 400 470',boil(()=>blob(200,130,215,165,54),5)+desk()+pupil({mood:'noise',arms:'head'})));
+ring('ring12',[['Чей это голос: шума или разума?'],['Куда приведёт этот шаг?'],['Кому от этого станет лучше?'],['Какой маленький шаг я сделаю прямо сейчас?']],
+  svg('0 -30 400 470',`<g fill="#ffe680">${Array.from({length:14},(_,i)=>`<path class="ray" d="M200 170L${200+430*Math.cos(i*.4488)} ${170+430*Math.sin(i*.4488)}L${200+430*Math.cos(i*.4488+.2)} ${170+430*Math.sin(i*.4488+.2)}Z"/>`).join('')}</g><circle cx="200" cy="170" r="165" fill="#ffd21f"/>`+desk()+pupil({mood:'open'})));
+
+// 3. мысли проплывают мимо
+const pass=[['списать бы','а вдруг не получится','хочу есть','он на меня косо посмотрел','надо позвонить бабушке'],['скучно','все лучше меня','что там в телефоне','помогу Айдару с задачей','брошу всё'],['ненавижу понедельник','интересно, как это работает','а если соврать','сегодня красивое небо','мне лень']];
+$('p3').innerHTML=pass.map((l,i)=>{const t=l.map(x=>`<i>${x}</i>`).join('');return `<div class="lane" style="top:${6+i*25}%" aria-hidden="true">${t+t+t+t}</div>`}).join('')+svg('0 20 400 420',desk()+pupil({mood:'calm'}));
+
+// 4. дом
+{const bricks=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){if(c>2&&c<5&&r>3)continue;if((c===1||c===6)&&(r===2||r===3))continue;bricks.push({x:64+c*64,y:220+r*34})}
+ const n=bricks.length;
+ $('p4').innerHTML=svg('0 40 640 468',`<rect x="128" y="288" width="64" height="68" fill="#ffd21f"/><rect x="448" y="288" width="64" height="68" fill="#ffd21f"/><path d="M160 288v68M128 322h64M480 288v68M448 322h64" class="ln" stroke-width="5"/>
+ <path fill="#1f3dff" d="M256 492V368Q256 356 268 356H372Q384 356 384 368V492Z"/><circle cx="364" cy="430" r="7" fill="#ffd21f"/>
+ <g id="wall">${bricks.map(b=>`<rect class="br" x="${b.x}" y="${b.y}" width="64" height="34" style="--dx:${Math.round(rnd()*160-80)}px;--r:${Math.round(rnd()*300-150)}deg"/>`).join('')}</g>
+ <rect x="440" y="90" width="50" height="90" fill="#8f2b18"/><path fill="#171411" d="M30 224L320 62L610 224Z"/><path fill="#3a342d" d="M320 62L610 224H400Z"/>
+ ${desk(492)}<g id="stone" opacity="0"><path fill="#5d554b" d="M-34 4L-20-26L14-30L36-6L26 24L-10 30Z"/><path fill="#857b6e" d="M-20-26L14-30L4-6L-34 4Z"/></g>`);
+ const el=[...$('wall').children],up=()=>el.filter(e=>!e.classList.contains('off')).length,show=()=>$('cnt4').textContent=`На месте ${up()} из ${n} кирпичей`;
+ el.slice(0,7).forEach(e=>e.classList.add('off'));show();
+ $('hit').onclick=()=>{const live=bricks.map((b,i)=>({...b,i})).filter(b=>!el[b.i].classList.contains('off'));if(!live.length)return;
+  const t=live[Math.floor(Math.random()*live.length)],hit=()=>{live.sort((a,b)=>Math.hypot(a.x-t.x,(a.y-t.y)*1.6)-Math.hypot(b.x-t.x,(b.y-t.y)*1.6)).slice(0,9).forEach(b=>el[b.i].classList.add('off'));show()};
+  if(still||!$('stone').animate)return hit();
+  $('stone').animate([{transform:'translate(-160px,60px)',opacity:1},{transform:`translate(${t.x+32}px,${t.y+17}px) rotate(500deg)`,opacity:1}],{duration:380,easing:'ease-in'}).onfinish=hit};
+ setInterval(()=>{if(!$('s4').classList.contains('on'))return;const off=el.filter(e=>e.classList.contains('off'));if(off.length){off[off.length-1].classList.remove('off');show()}},900)}
+
+// 5. воля
+{const T=['Нагруби ему в ответ','Помоги соседу по парте','Спиши, никто не узнает','Извинись первым','Отложи на завтра','Спроси, если не понял'];let k=0,acts=0;
+ $('p5').innerHTML=svg('0 20 400 420',desk()+pupil({mood:'open',top:'#ffd21f',top2:'#e0ae00'}));
+ const li=(id,t)=>{const e=document.createElement('li');e.textContent=t;$(id).append(e)};
+ const step=did=>{if(k>=T.length){k=acts=0;$('let5').textContent=$('go5').textContent='';$('let').hidden=false;$('act').textContent='Сделать';$('th').textContent=T[0];return}
+  li(did?'go5':'let5',T[k]);acts+=did;k++;
+  if(!still&&$('th').animate)$('th').animate([{transform:did?'translateX(60px)':'translateY(-70px)',opacity:0},{transform:'scale(.7)',opacity:0,offset:.4},{transform:'none',opacity:1}],{duration:520});
+  if(k<T.length)$('th').textContent=T[k];
+  else{$('th').textContent=acts?`Мысли пришли сами. ${acts} из ${T.length} выбрал ты`:'Ты отпустил все. И хорошие тоже';$('let').hidden=true;$('act').textContent='Ещё раз'}};
+ $('let').onclick=()=>step(0);$('act').onclick=()=>step(1)}
+
+// 6. лестница
+{const N=['Мысль','Идея','Действие','Привычка','Рутина','Судьба'],W=[['Потом сделаю','Сначала посижу в телефоне','Просидел весь вечер','Откладываю каждый день','Живу от аврала до аврала','Не стал тем, кем мог'],['Решу хоть одну задачу','Начну с самой простой','Решил одну сегодня','По одной каждый день','Учусь спокойно, без аврала','Умею то, что люблю']];
+ const draw=w=>{$('steps').innerHTML=N.map((x,i)=>`<li style="--i:${i};--c:${w?'#1f3dff':'#171411'}"><b>${x}</b><span>${W[w][i]}</span></li>`).join('');for(const b of $('ctl6').children)b.setAttribute('aria-pressed',+b.dataset.w===w)};
+ $('ctl6').onclick=e=>{const b=e.target.closest('button');if(b)draw(+b.dataset.w)};draw(0)}
+
+// 7. клубок -> прямая
+{const tangle=()=>{const p=[];for(let i=0;i<=90;i++){const t=i/90,k=1-t*.86;p.push([t*660+Math.cos(i*1.05)*120*k+rnd()*26,262+Math.sin(i*1.05)*190*k+(rnd()-.5)*90*k])}p.push([716,272]);return smooth(p)};
+ $('p7').innerHTML=svg('0 0 1600 540',boil(tangle,6)+`<path d="M880 272H1500" stroke="#1f3dff" stroke-width="26" fill="none"/><path class="dash" d="M880 272H1490" stroke="#fff" stroke-width="5" fill="none"/><path fill="#1f3dff" d="M1490 212L1590 272L1490 332Z"/>
+ <g transform="translate(600 102)">${desk()}${pupil({mood:'calm',top:'#ffd21f',top2:'#e0ae00'})}<path class="heart" fill="#d9472b" d="M200 392C150 356 160 326 180 326C192 326 198 334 200 342C202 334 208 326 220 326C240 326 250 356 200 392Z"/></g>
+ <text x="800" y="116" font-size="66" text-anchor="middle">разум</text><text x="960" y="470" font-size="66">сердце</text><path class="ln" stroke-width="5" d="M950 456Q890 440 838 452"/>
+ <text x="1130" y="226" font-size="66" text-anchor="middle">поступок</text>`,'xMidYMid meet')}
+
+// 8. разные ученики
+$('kids').innerHTML=[{skin:'#f7cfa9',sh:'#e3ac7f',hair:'#b5561f',cut:'braids',top:'#ffd21f',top2:'#e0ae00'},{skin:'#8a5233',sh:'#6d3d24',hair:'#17110e',cut:'curly',top:'#fff',top2:'#d5d8ea'},{skin:'#f2b98c',sh:'#dc9666',hair:'#2a1c15',top:'#d9472b',top2:'#b5361f'},{skin:'#d99a68',sh:'#bd7c4c',hair:'#241611',cut:'long',top:'#ff9ec2',top2:'#ec7aa6'},{skin:'#fbdcc0',sh:'#eabb95',hair:'#e6b94a',cut:'bun',top:'#3bbf86',top2:'#2a9d6c'}]
+ .map((k,i)=>`<svg style="--i:${i}" viewBox="40 0 320 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${pupil({...k,arms:'none'})}</svg>`).join('');
+
+// 9. правила: название, смысл, эго, разум
+{const R=[['Не лезь не в своё дело','Перестань управлять тем, что от тебя не зависит. Это бережёт силы.','Я должен всех спасти и исправить','Я отвечаю только за свои действия'],
+['Делай ради сути, а не ради похвалы','Кто живёт ради похвалы, зависит от чужого мнения.','Посмотрите, какой я молодец','Важен результат, а не моя картинка в соцсетях'],
+['Знай свои границы','Не бери на себя то, в чём не разбираешься.','Я лучше всех знаю, как жить другим','Я уважаю чужой опыт и знаю свои пределы'],
+['Не приписывай успех только себе','Успех складывается из труда, удачи и чужой помощи.','Я сам всё сделал, я гений','Я благодарен людям и обстоятельствам, поэтому учусь дальше'],
+['Не спорь с внутренним троллем','На «ты никто» и «ничего не выйдет» не нужно отвечать.','Сейчас я докажу, что я хороший!','Это просто мысль. Я займусь делом'],
+['Уходи из токсичной среды','Если окружение тянет вниз, отойди на расстояние.','Я их переубежу и спасу','Я не вытащу тонущего, если тону сам'],
+['Не торгуйся с совестью','Каждое «один раз можно» подтачивает характер.','Немного соврём, зато будет хорошо','Без честности я сам себя не уважаю'],
+['Принимай трудности как тренировку','Удобство расслабляет, посильные трудности закаляют.','Почему мне так тяжело? Я не заслужил','Это проверка на прочность, я становлюсь сильнее'],
+['Не завидуй','Зависть считает чужой успех твоей потерей. Это ошибка.','У него есть, у меня нет. Значит, я хуже','Чужой успех ничего у меня не отнимает'],
+['Благодари за то, что есть','Мысли о нехватке отнимают силы, благодарность возвращает.','Мне мало, я хочу ещё','У меня есть здоровье, ум, поддержка. На этом я и строю'],
+['Не бойся потерять лицо','Страх осуждения сковывает.','Что подумают люди?','Мои принципы важнее чужих суждений'],
+['Действуй, даже если страшно','Храбрый тоже боится, но делает шаг.','Не буду рисковать, это опасно','Страшно, но цель важнее удобства. Делаю шаг'],
+['Помни, что всё имеет конец','Тогда лишнее отпадает само.','У меня вечность: успею и накопить, и отомстить','Всё временно. Что останется после меня: добрые дела или обиды?']];
+ let cur=4;$('rl').innerHTML=R.map((r,i)=>`<li><button data-i="${i}" aria-label="${i+1}. ${r[0]}"><b>${i+1}</b><span>${r[0]}</span></button></li>`).join('');
+ const pick=i=>{cur=i;$('rp').innerHTML=`<p><b class="big">${i+1}. ${R[i][0]}</b><br>${R[i][1]}</p><div class="ego"><small>Эго кричит</small>${R[i][2]}</div><div class="mind"><small>Разум отвечает</small>${R[i][3]}</div>`;
+  $('rl').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+ $('rl').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+ $('rnd').onclick=()=>pick((cur+1+Math.floor(Math.random()*(R.length-1)))%R.length);pick(4)}
+
+// 10. мухи и свет
+{const F=Array.from({length:24},()=>({a:rnd()*6.3,r:150+rnd()*330,s:(.5+rnd()*.8)*(rnd()<.5?-1:1),w:rnd()*6,x:0,y:0}));let sp=1,lit=false,raf=0,last=0,time=0,out=0;
+ $('p10').innerHTML=svg('0 0 1600 640',`<g transform="translate(1010 300) rotate(42)"><path id="beam" fill="#fff3b0" d="M-46 30H46L420 900H-420Z"/></g>
+ <g transform="translate(600 196) scale(.95)"><g class="dark">${pupil({mood:'noise'})}</g><g class="light">${pupil({mood:'open'})}</g><rect x="-3000" y="424" width="6400" height="60" fill="#3a342d"/></g>
+ <path d="M1072 596L1096 440L1024 286" fill="none" stroke="#8a8072" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1096" cy="440" r="13" fill="#b5361f"/><path fill="#d9472b" d="M1018 600Q1022 574 1072 574T1126 600Z"/>
+ <g transform="translate(1010 300) rotate(42)"><ellipse id="bulb" cy="32" rx="36" ry="15" fill="#6b6256"/><path fill="#d9472b" d="M-20-40H20L52 32H-52Z"/><path fill="#b5361f" d="M4-40H20L52 32H14Z"/></g><g id="fl">${F.map(()=>'<g class="fly"><g transform="scale(1.7)"><ellipse cx="-7" cy="-6" rx="9" ry="5" fill="#cfd6e6" transform="rotate(35 -7 -6)"/><ellipse cx="7" cy="-6" rx="9" ry="5" fill="#cfd6e6" transform="rotate(-35 7 -6)"/><ellipse rx="5.5" ry="9" fill="#857b6e"/></g></g>').join('')}</g>`,'xMidYMax slice');
+ const el=[...$('fl').children],put=()=>F.forEach((f,i)=>{const k=1+out*3.2,x=800+Math.cos(f.a)*f.r*1.15*k+Math.sin(time*3+f.w)*26,y=300+Math.sin(f.a)*f.r*.62*k+Math.cos(time*4+f.w)*22;el[i].setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(Math.sin(time*5+f.w)*40)})`)});
+ const tick=t=>{const d=Math.min(.05,(t-last)/1000||0);last=t;time+=d*sp;out=Math.max(0,Math.min(1,out+(lit?d*1.3:-d*1.3)));F.forEach(f=>f.a+=f.s*d*sp);sp+=(1-sp)*d*.35;put();raf=$('s10').classList.contains('on')?requestAnimationFrame(tick):0};
+ put();$('s10').wake=()=>{if(!raf&&!still)raf=requestAnimationFrame(tick)};
+ const mood=()=>{$('s10').classList.toggle('lit',lit);$('bulb').setAttribute('fill',lit?'#fff':'#6b6256');$('lamp').textContent=lit?'Выключить свет':'Включить свет';$('catch').hidden=lit};
+ $('catch').onclick=()=>{sp=Math.min(7,sp+2);$('t10').textContent='Чем больше ловишь, тем быстрее они летают. Так же бывает, когда ругаешь себя за мысли.'};
+ $('lamp').onclick=()=>{lit=!lit;sp=1;mood();$('t10').textContent=lit?'Свет — это смысл: доброе дело, молитва, творчество. Мух не поймали, они улетели сами.':'Тёмная комната — это голова, мухи — это злые мысли. Попробуй их поймать.'}}
+
+// 11. убежище
+{const drop=i=>`<path class="ln" stroke-width="6" style="animation-delay:${(-rnd()*1.5).toFixed(2)}s;animation-duration:${(1.1+rnd()*.7).toFixed(2)}s" d="M${-60+i*30} 0q14 12 0 24t0 24t0 24"/>`;
+ $('p11').innerHTML=svg('-60 -170 780 610',`<clipPath id="dry"><path clip-rule="evenodd" d="M-900-400H1600V426H-900ZM8 60V426H652V60C640-60 500-120 330-120S20-60 8 60Z"/></clipPath><g clip-path="url(#dry)"><g class="rain" transform="translate(0 -60)">${Array.from({length:27},(_,i)=>drop(i)).join('')}</g></g>
+ <path d="M330-150V330" stroke="#171411" stroke-width="12" stroke-linecap="round"/>${desk()}${pupil({mood:'calm',arms:'up',top:'#ffd21f',top2:'#e0ae00'})}
+ <path fill="#1f3dff" d="M0 66C10-60 150-126 330-126S650-60 660 66Q605 26 550 66Q495 26 440 66Q385 26 330 66Q275 26 220 66Q165 26 110 66Q55 26 0 66Z"/><path fill="#142cc4" d="M330-126C510-126 650-60 660 66Q605 26 550 66C540-30 450-110 330-126Z"/><path fill="#4d66ff" d="M330-126C230-110 130-40 110 66Q55 26 0 66C10-60 150-126 330-126Z"/>`)}
+
+/* ---------- переключение слайдов ---------- */
+const deck=$('deck'),S=[...deck.children];let at=-1;
+const mark=i=>{if(i===at||!S[i])return;S[at]?.classList.remove('on');at=i;S[i].classList.add('on');S[i].wake?.();
+  $('cnt').textContent=`${i+1} из ${S.length}`;$('bar').firstElementChild.style.width=(i+1)/S.length*100+'%';$('prev').disabled=!i;$('next').disabled=i===S.length-1;
+  $('nt').textContent=S[i].querySelector('.note').textContent;
+  try{history.replaceState(null,'','#slide-'+(i+1))}catch{}};
+const go=(i,b)=>{i=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:b||(still?'auto':'smooth')})};
+let want=0;const move=d=>go(want=Math.max(0,Math.min(S.length-1,want+d)));
+deck.addEventListener('scroll',()=>mark(Math.round(deck.scrollLeft/deck.clientWidth)),{passive:true});
+deck.addEventListener('scrollend',()=>want=at);
+addEventListener('resize',()=>go(at,'instant'));
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+const notes=()=>{const h=$('notes').hidden=!$('notes').hidden;$('nb').setAttribute('aria-expanded',!h)};$('nb').onclick=notes;
+const full=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};$('fs').onclick=full;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+  if(k===' '&&e.target.closest?.('button'))return;
+  const f={ArrowRight:()=>move(1),PageDown:()=>move(1),' ':()=>move(1),ArrowLeft:()=>move(-1),PageUp:()=>move(-1),Home:()=>move(-99),End:()=>move(99)}[k]||({KeyF:full,KeyN:notes})[e.code];
+  if(f){e.preventDefault();f()}});
+const fromHash=()=>{const m=/^#slide-(\d+)$/.exec(location.hash);return m?m[1]-1:0};
+want=Math.max(0,Math.min(S.length-1,fromHash()));go(want,'instant');mark(want);
+addEventListener('hashchange',()=>go(want=fromHash()));
+}
+</script>
+</body>
+</html>
